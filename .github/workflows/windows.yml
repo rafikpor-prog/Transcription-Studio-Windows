@@ -18,15 +18,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install -r requirements-asr.txt pyinstaller
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m PyInstaller --noconfirm --clean --onedir --collect-all faster_whisper --collect-all ctranslate2 --collect-all av --name WebMisja-Transcription-Studio transcription.py
+          python -m PyInstaller --noconfirm --clean --onedir --collect-all faster_whisper --collect-all ctranslate2 --collect-all av --name WebMisja-Transcription-Studio multipass.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & .\dist\WebMisja-Transcription-Studio\WebMisja-Transcription-Studio.exe --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: WebMisja-Transcription-Studio-Windows-0.5.0
+          name: WebMisja-Transcription-Studio-Windows-0.6.0
           path: |
             dist/WebMisja-Transcription-Studio/**
             Install.cmd
             Install.ps1
-            STAGE5.md
+            STAGE6.md
