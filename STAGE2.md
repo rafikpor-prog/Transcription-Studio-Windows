@@ -1,0 +1,2 @@
+# 0.2.0 Alpha
+Run Install.cmd, then Start-Studio.cmd. Optional CLI: py -3 audio_engine.py "audio.m4a" --rate 48000. Local HTML report provides playback and visualizations. Float WAV is a decoded derivative; resampling is not reversible. Source copy remains unchanged. Spectrum is a first-frame FFT, not whole-recording average. Build-EXE.cmd builds a Windows executable using PyInstaller; FFmpeg/FFprobe still required on PATH. Windows verification pending. No ASR or denoising yet.
