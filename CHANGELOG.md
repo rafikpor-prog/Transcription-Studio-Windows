@@ -30,3 +30,6 @@ Nine export formats, source integrity check, GUI export and installer build work
 
 # 0.13.0 Alpha
 Local Ollama analysis, six tasks, row references, separate JSON results and GUI integration. Cloud API not implemented.
+
+# 0.14.0 Alpha
+Local redaction drafts, source verification before AI, SHA-256 manifests and selected-operation audit. No encryption or guaranteed anonymization.
