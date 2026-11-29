@@ -15,3 +15,6 @@ Padded windows, absolute timestamps, fourth VAD pass, atomic checkpoints and res
 
 # 0.8.0 Alpha
 Local diarization adapter, speaker labels, overlap and ambiguity flags, word-level attribution, manual label mapping, CSV/TXT/JSON stenogram.
+
+# 0.9.0 Alpha
+PySide6 desktop shell, bilingual labels, settings, process isolation, logs, resume, diarization launcher, read-only transcript table, desktop EXE configuration.
