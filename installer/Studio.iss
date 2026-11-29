@@ -1,7 +1,8 @@
 [Setup]
 AppId=WebMisja.TranscriptionStudio
 AppName=WebMisja Transcription Studio
-AppVersion=0.15.0
+AppVersion=1.0.0-rc1
+VersionInfoVersion=1.0.0.0
 AppPublisher=WebMisja.pl
 AppPublisherURL=https://webmisja.pl
 DefaultDirName={localappdata}\Programs\WebMisja\TranscriptionStudio
@@ -11,7 +12,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.22000
 OutputDir=..\installer-output
-OutputBaseFilename=WebMisja-Transcription-Studio-0.15.0-Setup
+OutputBaseFilename=WebMisja-Transcription-Studio-1.0.0-rc1-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -23,7 +24,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 [Files]
 Source: "..\dist\WebMisja-Transcription-Studio\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\STAGE15.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\STAGE16.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\Install-Speakers.cmd"; DestDir: "{app}\speakers"; Flags: ignoreversion
 Source: "..\requirements-speakers.txt"; DestDir: "{app}\speakers"; Flags: ignoreversion
 Source: "..\*.py"; DestDir: "{app}\speakers"; Flags: ignoreversion
