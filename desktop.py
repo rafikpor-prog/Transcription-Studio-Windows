@@ -1,12 +1,29 @@
 """WebMisja Transcription Studio desktop shell."""
 import sys, json, os, shutil
 from pathlib import Path
-VERSION="0.15.0"
+VERSION="1.0.0-rc1"
 
 if getattr(sys,"frozen",False):
     os.environ["PATH"]=str(Path(sys.executable).parent)+os.pathsep+os.environ.get("PATH","")
 
 def dispatch():
+    if len(sys.argv)>1 and sys.argv[1]=="--self-test":
+        import subprocess, tempfile
+        from PySide6.QtWidgets import QApplication
+        from PySide6.QtMultimedia import QMediaPlayer
+        from faster_whisper import WhisperModel
+        from docx import Document
+        from reportlab.pdfgen import canvas
+        from openpyxl import Workbook
+        from quality import metrics
+        from privacy import redact
+        os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
+        app=QApplication([]); player=QMediaPlayer()
+        for binary in ("ffmpeg","ffprobe"):
+            subprocess.run([binary,"-version"],check=True,capture_output=True,timeout=30)
+        if metrics("test","test")["wer"]!=0: return 1
+        if "example.com" in str(redact({"segments":[{"start":0,"end":1,"text":"jan@example.com"}]})): return 1
+        print("Installed self-test OK"); return 0
     if len(sys.argv)>1 and sys.argv[1]=="--version":
         print(VERSION); return 0
     if len(sys.argv)>2 and sys.argv[1]=="--worker":
