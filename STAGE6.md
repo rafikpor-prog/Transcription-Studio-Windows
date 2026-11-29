@@ -1,0 +1,2 @@
+# 0.6.0 Alpha
+Install.cmd, Install-ASR.cmd --model large-v3, then MultiPass.cmd. Three sequential passes (original, DSP, normalized), temporal overlap comparison, token similarity threshold 0.8, original baseline and flagged alternative-only candidates. Pass JSON files retained. No calibrated confidence or targeted retries yet. CPU default; CUDA optional. Build-EXE.cmd builds multipass entry point. Windows and real ASR verification pending.
