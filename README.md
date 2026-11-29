@@ -1,2 +1,2 @@
-# WebMisja Transcription Studio 0.9.0 Alpha
-Windows 11 x64. Install.cmd, Install-GUI.cmd, Desktop.cmd. Download model from GUI. See STAGE9.md for diarization, resume and limitations. Build-EXE.cmd creates desktop onedir distribution. Windows verification pending.
+# WebMisja Transcription Studio 0.12.0 Alpha
+Windows 11 x64. Full Setup.exe distribution is the target. Build-Setup.cmd builds locally; tagged CI builds publish installer as a release asset. For source use: Install.cmd, Install-GUI.cmd, Desktop.cmd. Editor exports nine formats. See STAGE12.md. Binary installation and real ASR verification remain pending.
