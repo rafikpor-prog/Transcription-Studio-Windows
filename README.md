@@ -1,2 +1,2 @@
-# WebMisja Transcription Studio 0.15.0 Alpha
-Quality metrics and redaction regression fix. See STAGE15.md. Windows Setup workflow can publish a prerelease after successful tests and installation smoke test via workflow_dispatch publish=true. Binary not verified.
+# WebMisja Transcription Studio 1.0.0-rc1
+Release candidate, not stable. See STAGE16.md. Windows Setup workflow builds and smoke-tests a single installer and can publish a prerelease with SHA-256. No verified binary yet. Optional models and neural speaker dependencies remain separate.
