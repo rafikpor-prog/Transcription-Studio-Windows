@@ -1,7 +1,7 @@
 [Setup]
 AppId=WebMisja.TranscriptionStudio
 AppName=WebMisja Transcription Studio
-AppVersion=0.13.0
+AppVersion=0.14.0
 AppPublisher=WebMisja.pl
 AppPublisherURL=https://webmisja.pl
 DefaultDirName={localappdata}\Programs\WebMisja\TranscriptionStudio
@@ -11,7 +11,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.22000
 OutputDir=..\installer-output
-OutputBaseFilename=WebMisja-Transcription-Studio-0.13.0-Setup
+OutputBaseFilename=WebMisja-Transcription-Studio-0.14.0-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
