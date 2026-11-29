@@ -12,3 +12,6 @@ Three-pass recognition, temporal comparison, disagreement flags, preserved alter
 
 # 0.7.0 Alpha
 Padded windows, absolute timestamps, fourth VAD pass, atomic checkpoints and resume with matching settings. Added unit tests; Windows/ASR validation pending.
+
+# 0.8.0 Alpha
+Local diarization adapter, speaker labels, overlap and ambiguity flags, word-level attribution, manual label mapping, CSV/TXT/JSON stenogram.
