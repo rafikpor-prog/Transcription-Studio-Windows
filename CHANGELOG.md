@@ -6,3 +6,6 @@ Optional arnndn model, measured LUFS normalization, variant comparison.
 
 # 0.5.0 Alpha
 Faster Whisper integration, CPU/CUDA retry, local model provisioning, TXT/JSON export and mocked export test.
+
+# 0.6.0 Alpha
+Three-pass recognition, temporal comparison, disagreement flags, preserved alternative-only candidates and regression tests.
