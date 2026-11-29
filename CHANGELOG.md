@@ -9,3 +9,6 @@ Faster Whisper integration, CPU/CUDA retry, local model provisioning, TXT/JSON e
 
 # 0.6.0 Alpha
 Three-pass recognition, temporal comparison, disagreement flags, preserved alternative-only candidates and regression tests.
+
+# 0.7.0 Alpha
+Padded windows, absolute timestamps, fourth VAD pass, atomic checkpoints and resume with matching settings. Added unit tests; Windows/ASR validation pending.
