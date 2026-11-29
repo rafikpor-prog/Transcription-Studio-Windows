@@ -1,7 +1,10 @@
 """WebMisja Transcription Studio desktop shell."""
 import sys, json, os, shutil
 from pathlib import Path
-VERSION="0.10.0"
+VERSION="0.11.0"
+
+if getattr(sys,"frozen",False):
+    os.environ["PATH"]=str(Path(sys.executable).parent)+os.pathsep+os.environ.get("PATH","")
 
 def dispatch():
     if len(sys.argv)>1 and sys.argv[1]=="--version":
@@ -59,7 +62,40 @@ def gui():
             self.editor=create_editor(self);self.tabs.addTab(self.editor,"Edytor / Editor")
             self.action("Wczytaj wynik / Load result",self.show_result)
             self.stop=QPushButton("Zatrzymaj / Stop");self.stop.setEnabled(False);self.stop.clicked.connect(self.cancel);self.form.addRow(self.stop)
+            from projects import Library
+            self.library=Library(Path.home()/"TranscriptionStudio"/"library.sqlite3")
+            self.job_id=None;self.queue_active=False
+            self.library_page=QWidget();lib=QVBoxLayout(self.library_page)
+            self.library_search=QLineEdit();self.library_search.setPlaceholderText("Szukaj projektu");lib.addWidget(self.library_search)
+            self.library_table=QTableWidget(0,3);self.library_table.setHorizontalHeaderLabels(["Nagranie","Status","Katalog"]);self.library_table.setEditTriggers(QTableWidget.NoEditTriggers);self.library_table.horizontalHeader().setSectionResizeMode(0,QHeaderView.Stretch);lib.addWidget(self.library_table)
+            self.job_table=QTableWidget(0,4);self.job_table.setHorizontalHeaderLabels(["ID","Tryb","Status","Aktualizacja"]);self.job_table.setEditTriggers(QTableWidget.NoEditTriggers);lib.addWidget(self.job_table)
+            for label,fn in [("Odśwież",self.refresh_library),("Otwórz projekt",self.open_library),("Dodaj nagrania do kolejki",self.enqueue_files),("Uruchom kolejkę",self.run_queue),("Wstrzymaj kolejkę",self.pause_queue)]:
+                b=QPushButton(label);b.clicked.connect(fn);lib.addWidget(b)
+            self.library_search.textChanged.connect(self.refresh_library);self.tabs.insertTab(0,self.library_page,"Projekty / Projects");self.refresh_library()
             self.progress=QProgressBar();self.progress.setRange(0,1);self.progress.setValue(0);self.statusBar().addPermanentWidget(self.progress)
+        def refresh_library(self):
+            self.library.scan(self.output.text())
+            q=self.library_search.text().casefold();rows=[r for r in self.library.list() if q in (r[0]+" "+r[1]).casefold()]
+            self.library_table.setRowCount(len(rows))
+            for i,r in enumerate(rows):
+                for j,v in enumerate([r[1],r[2],r[0]]):self.library_table.setItem(i,j,QTableWidgetItem(v))
+            jobs=self.library.jobs();self.job_table.setRowCount(len(jobs))
+            for i,r in enumerate(jobs):
+                for j,v in enumerate(r):self.job_table.setItem(i,j,QTableWidgetItem(str(v)))
+        def open_library(self):
+            r=self.library_table.currentRow()
+            if r>=0:self.project.setText(self.library_table.item(r,2).text());self.show_result()
+        def enqueue_files(self):
+            files,_=QFileDialog.getOpenFileNames(self,"Dodaj nagrania")
+            for f in files:self.library.enqueue("timeline",[f,"--output",self.output.text()]+self.args()+self.timing())
+            self.refresh_library()
+        def run_queue(self):
+            if self.proc.state()!=QProcess.NotRunning:return
+            job=self.library.next()
+            if not job:self.queue_active=False;return
+            self.queue_active=True;self.job_id,mode,args=job;self.library.status(self.job_id,"running");self.refresh_library();self.start(mode,args)
+        def pause_queue(self):
+            self.queue_active=False
         def pathfield(self,label,directory,default=""):
             edit=QLineEdit(default);edit.setAccessibleName(label);b=QPushButton("Wybierz / Browse");b.setAccessibleName(label+" Browse")
             def pick():
@@ -137,16 +173,25 @@ def gui():
             self.read_log()
             if self.buffer:self.log.appendPlainText(self.buffer);self.buffer=""
             self.reset();self.progress.setValue(int(code==0 and status==QProcess.NormalExit));self.statusBar().showMessage("Zakończono / Finished" if code==0 and status==QProcess.NormalExit else "Przerwano lub błąd / Failed or stopped")
-            if code==0 and status==QProcess.NormalExit and self.mode in ("timeline","single","speakers"):self.show_result()
+            if self.job_id is not None:
+                self.library.status(self.job_id,"done" if code==0 and status==QProcess.NormalExit else "interrupted");self.job_id=None
+                if code!=0 or status!=QProcess.NormalExit:self.queue_active=False
+            self.refresh_library()
+            if self.queue_active:
+                from PySide6.QtCore import QTimer
+                QTimer.singleShot(0,self.run_queue)
+            elif code==0 and status==QProcess.NormalExit and self.mode in ("timeline","single","speakers"):self.show_result()
         def error(self,error):
             self.log.appendPlainText(self.proc.errorString())
-            if self.proc.state()==QProcess.NotRunning:self.reset()
+            if self.proc.state()==QProcess.NotRunning:
+                self.reset();self.queue_active=False
+                if self.job_id is not None:self.library.status(self.job_id,"interrupted");self.job_id=None;self.refresh_library()
         def cancel(self):
             if QMessageBox.question(self,"Stop","Przerwać proces? Zapisane checkpointy pozostaną. / Stop process?") == QMessageBox.Yes:self.proc.kill()
         def closeEvent(self,event):
             if self.proc.state()!=QProcess.NotRunning:
                 self.warn("Najpierw zatrzymaj zadanie / Stop job first");event.ignore()
-            elif self.editor.confirm():event.accept()
+            elif self.editor.confirm():self.library.close();event.accept()
             else:event.ignore()
         def warn(self,s):QMessageBox.warning(self,"WebMisja",s)
         def diagnostics(self):
