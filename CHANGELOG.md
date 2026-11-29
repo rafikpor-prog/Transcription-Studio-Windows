@@ -18,3 +18,12 @@ Local diarization adapter, speaker labels, overlap and ambiguity flags, word-lev
 
 # 0.9.0 Alpha
 PySide6 desktop shell, bilingual labels, settings, process isolation, logs, resume, diarization launcher, read-only transcript table, desktop EXE configuration.
+
+# 0.10.0 Alpha
+Non-destructive editor and Qt playback.
+
+# 0.11.0 Alpha
+SQLite library, queue, autosave, revisions and Inno Setup configuration.
+
+# 0.12.0 Alpha
+Nine export formats, source integrity check, GUI export and installer build workflow.
