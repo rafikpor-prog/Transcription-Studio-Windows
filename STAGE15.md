@@ -1,0 +1,2 @@
+# 0.15.0 Alpha
+Quality metrics: python quality.py reference.txt hypothesis.txt --seconds 60 --audio-seconds 120. Use clean plain speech text, without time labels. WER/CER use Unicode normalization, casefolding, punctuation removal; CER excludes spaces. Empty reference returns null. Redaction ordering fixed. CI tests and installer smoke test remain required. No real ASR quality score without a human reference. Windows build not verified.
