@@ -1,2 +1,2 @@
-# WebMisja Transcription Studio 0.13.0 Alpha
-Windows 11 x64. Full Setup.exe target. Local AI analysis via separately installed Ollama and local model. See STAGE13.md. Build-Setup.cmd builds locally; tagged CI publishes installer after smoke tests. Binary and real inference verification pending.
+# WebMisja Transcription Studio 0.14.0 Alpha
+Local privacy tools: draft redaction, pseudonyms, unsigned integrity snapshots and selected-operation audit. See STAGE14.md. Windows Setup build configured; binary not verified.
