@@ -3,3 +3,6 @@ Added local media import, SHA-256 verification, audio stream diagnostics, quiet 
 
 # 0.4.0 Alpha
 Optional arnndn model, measured LUFS normalization, variant comparison.
+
+# 0.5.0 Alpha
+Faster Whisper integration, CPU/CUDA retry, local model provisioning, TXT/JSON export and mocked export test.
