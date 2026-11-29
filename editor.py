@@ -144,7 +144,9 @@ def create_editor(parent):
             target,_=QFileDialog.getSaveFileName(self,"Eksport",str(folder/("stenogram."+fmt)),fmt.upper()+" (*."+fmt+")")
             if not target:return
             try:
-                export(self.project,self.data,target,fmt);self.status.setText("Wyeksportowano: "+target)
+                export(self.project,self.data,target,fmt)
+                from privacy import audit
+                audit(Path.home()/"TranscriptionStudio","export_"+fmt,self.project.name);self.status.setText("Wyeksportowano: "+target)
             except Exception as e:QMessageBox.warning(self,"Eksport",str(e))
         def auto_save(self):
             if self.dirty and self.data:
