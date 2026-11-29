@@ -1,0 +1,2 @@
+# 0.14.0 Alpha
+Transcription > Privacy: create redacted JSON, save or verify unsigned SHA-256 manifest. Redaction uses patterns and manually supplied terms, not guaranteed anonymization. Raw audio and original transcripts remain unchanged. Selected operations recorded in local audit.sqlite3. No encryption or tamper-proof audit. Local AI source integrity checked before analysis; localhost service must be trusted. Windows installer remains unverified. Review redacted output manually before sharing.
