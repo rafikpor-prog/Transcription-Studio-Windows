@@ -24,9 +24,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: WebMisja-Transcription-Studio-Windows-0.7.0
+          name: WebMisja-Transcription-Studio-Windows-0.8.0-core
           path: |
             dist/WebMisja-Transcription-Studio/**
             Install.cmd
             Install.ps1
             STAGE7.md
+            STAGE8.md
+            Install-Speakers.cmd
+            Speakers.cmd
+            requirements-speakers.txt
