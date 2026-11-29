@@ -1,2 +1,2 @@
-# WebMisja Transcription Studio 0.1.0 Alpha
-Windows 11 x64 diagnostic prototype. Download repository ZIP, extract, run Install.cmd (network required for dependencies), then Start.cmd. No recording upload. CLI: `py -3 studio.py "C:\\path\\audio.m4a" --output "C:\\Projects"`. Python standard library only; FFmpeg/FFprobe from winget. Projects contain a verified copy and JSON report; protect them with Windows permissions/BitLocker. No ASR yet. Windows execution and installer not yet verified. If PowerShell policy blocks the installer, run winget commands manually; do not disable organizational policy.
+# WebMisja Transcription Studio 0.4.0 Alpha
+Windows 11 x64. Run Install.cmd then Start-Studio.cmd. See STAGE4.md for neural model requirements, limitations and EXE build. No transcription yet.
