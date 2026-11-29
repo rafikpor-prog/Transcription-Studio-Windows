@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.m4a
+*.mp3
+*.wav
+*.mp4
+*.flac
+*.ogg
+Projects/
+report.json
+.env
