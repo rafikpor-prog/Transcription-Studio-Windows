@@ -1,7 +1,7 @@
 """WebMisja Transcription Studio desktop shell."""
 import sys, json, os, shutil
 from pathlib import Path
-VERSION="0.11.0"
+VERSION="0.12.0"
 
 if getattr(sys,"frozen",False):
     os.environ["PATH"]=str(Path(sys.executable).parent)+os.pathsep+os.environ.get("PATH","")
