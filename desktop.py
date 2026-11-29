@@ -1,7 +1,7 @@
 """WebMisja Transcription Studio desktop shell."""
 import sys, json, os, shutil
 from pathlib import Path
-VERSION="0.13.0"
+VERSION="0.14.0"
 
 if getattr(sys,"frozen",False):
     os.environ["PATH"]=str(Path(sys.executable).parent)+os.pathsep+os.environ.get("PATH","")
@@ -64,6 +64,7 @@ def gui():
             self.editor=create_editor(self);self.tabs.addTab(self.editor,"Edytor / Editor")
             self.action("Wczytaj wynik / Load result",self.show_result)
             self.action("Analiza AI / AI analysis",self.analyze_ai)
+            self.action("Prywatność / Privacy",self.privacy_tools)
             self.stop=QPushButton("Zatrzymaj / Stop");self.stop.setEnabled(False);self.stop.clicked.connect(self.cancel);self.form.addRow(self.stop)
             from projects import Library
             self.library=Library(Path.home()/"TranscriptionStudio"/"library.sqlite3")
@@ -76,6 +77,35 @@ def gui():
                 b=QPushButton(label);b.clicked.connect(fn);lib.addWidget(b)
             self.library_search.textChanged.connect(self.refresh_library);self.tabs.insertTab(0,self.library_page,"Projekty / Projects");self.refresh_library()
             self.progress=QProgressBar();self.progress.setRange(0,1);self.progress.setValue(0);self.statusBar().addPermanentWidget(self.progress)
+        def privacy_tools(self):
+            from PySide6.QtWidgets import QInputDialog
+            from privacy import redact,manifest,verify_manifest,verify_source,write_new,audit
+            from editor import load_document
+            import uuid
+            try:
+                if not self.project.text():return self.warn("Wybierz projekt")
+                if self.editor.dirty:return self.warn("Zapisz korekty")
+                p=Path(self.project.text()).resolve(strict=True)
+                option,ok=QInputDialog.getItem(self,"Prywatność","Operacja",["Kopia z redakcją","Zapisz manifest SHA-256","Sprawdź manifest SHA-256"],0,False)
+                if not ok:return
+                if option=="Kopia z redakcją":
+                    _,data=load_document(p);verify_source(p,data)
+                    terms,ok=QInputDialog.getMultiLineText(self,"Redakcja","Dodatkowe dane do usunięcia (jeden termin w wierszu)")
+                    if not ok:return
+                    target=p/"privacy"/("redacted-"+uuid.uuid4().hex+".json")
+                    write_new(target,redact(data,terms.splitlines()))
+                    message="Zapisano kopię wymagającą ręcznej kontroli: "+str(target)
+                elif option=="Zapisz manifest SHA-256":
+                    target=p/"privacy"/("manifest-"+uuid.uuid4().hex+".json")
+                    write_new(target,manifest(p));message=str(target)
+                else:
+                    file,_=QFileDialog.getOpenFileName(self,"Manifest",str(p/"privacy"),"JSON (*.json)")
+                    if not file:return
+                    result=verify_manifest(p,json.loads(Path(file).read_text(encoding="utf-8")))
+                    message=json.dumps(result,ensure_ascii=False,indent=2)
+                audit(Path.home()/"TranscriptionStudio","privacy_operation",p.name)
+                self.log.appendPlainText(message);self.tabs.setCurrentWidget(self.log)
+            except Exception as e:self.warn(str(e))
         def analyze_ai(self):
             from PySide6.QtWidgets import QInputDialog
             from ai_analysis import TASKS
