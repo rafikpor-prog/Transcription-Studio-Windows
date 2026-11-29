@@ -1,7 +1,7 @@
 """WebMisja Transcription Studio desktop shell."""
 import sys, json, os, shutil
 from pathlib import Path
-VERSION="0.9.0"
+VERSION="0.10.0"
 
 def dispatch():
     if len(sys.argv)>1 and sys.argv[1]=="--version":
@@ -55,7 +55,8 @@ def gui():
             self.action("Sprawdź zależności / Diagnostics",self.diagnostics)
             self.action("Otwórz folder / Open folder",lambda:QDesktopServices.openUrl(QUrl.fromLocalFile(self.project.text())) if Path(self.project.text()).is_dir() and self.project.text() else None)
             self.log=QPlainTextEdit();self.log.setReadOnly(True);self.log.setMaximumBlockCount(3000);self.tabs.addTab(self.log,"Dziennik / Log")
-            self.table=QTableWidget(0,4);self.table.setHorizontalHeaderLabels(["Czas / Time","Wypowiedź / Text","Osoba / Speaker","Review"]);self.table.setEditTriggers(QTableWidget.NoEditTriggers);self.table.horizontalHeader().setSectionResizeMode(1,QHeaderView.Stretch);self.tabs.addTab(self.table,"Stenogram / Transcript")
+            from editor import create_editor
+            self.editor=create_editor(self);self.tabs.addTab(self.editor,"Edytor / Editor")
             self.action("Wczytaj wynik / Load result",self.show_result)
             self.stop=QPushButton("Zatrzymaj / Stop");self.stop.setEnabled(False);self.stop.clicked.connect(self.cancel);self.form.addRow(self.stop)
             self.progress=QProgressBar();self.progress.setRange(0,1);self.progress.setValue(0);self.statusBar().addPermanentWidget(self.progress)
@@ -145,19 +146,15 @@ def gui():
         def closeEvent(self,event):
             if self.proc.state()!=QProcess.NotRunning:
                 self.warn("Najpierw zatrzymaj zadanie / Stop job first");event.ignore()
-            else:event.accept()
+            elif self.editor.confirm():event.accept()
+            else:event.ignore()
         def warn(self,s):QMessageBox.warning(self,"WebMisja",s)
         def diagnostics(self):
             self.log.appendPlainText("\n".join(f"{n}: {shutil.which(n) or 'MISSING'}" for n in ("ffmpeg","ffprobe","py")));self.tabs.setCurrentWidget(self.log)
         def show_result(self):
             try:
-                p=Path(self.project.text());f=p/"stenogram.json"
-                if not f.exists():f=p/"transcript.json"
-                data=json.loads(f.read_text(encoding="utf-8"));rows=data["segments"];names=data.get("speaker_names",{})
-                self.table.setRowCount(len(rows))
-                for i,r in enumerate(rows):
-                    for j,v in enumerate([f"{r['start']:.2f} – {r['end']:.2f}",r["text"],names.get(r.get("speaker","?"),r.get("speaker","?")),"!" if r.get("review") else ""]):self.table.setItem(i,j,QTableWidgetItem(str(v)))
-                self.tabs.setCurrentWidget(self.table)
+                if not self.project.text():return self.warn("Wybierz projekt")
+                if self.editor.open(Path(self.project.text())):self.tabs.setCurrentWidget(self.editor)
             except Exception as e:self.warn(str(e))
     w=Window();w.show();return app.exec()
 if __name__=="__main__":
