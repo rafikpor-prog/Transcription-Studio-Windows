@@ -1,2 +1,2 @@
-# WebMisja Transcription Studio 0.14.0 Alpha
-Local privacy tools: draft redaction, pseudonyms, unsigned integrity snapshots and selected-operation audit. See STAGE14.md. Windows Setup build configured; binary not verified.
+# WebMisja Transcription Studio 0.15.0 Alpha
+Quality metrics and redaction regression fix. See STAGE15.md. Windows Setup workflow can publish a prerelease after successful tests and installation smoke test via workflow_dispatch publish=true. Binary not verified.
