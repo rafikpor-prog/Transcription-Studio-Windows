@@ -53,7 +53,7 @@ def create_editor(parent):
     from PySide6.QtCore import Qt,QUrl,QTimer
     from PySide6.QtGui import QShortcut,QKeySequence
     from PySide6.QtMultimedia import QMediaPlayer,QAudioOutput
-    from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QPushButton,QComboBox,QLineEdit,QCheckBox,QTableWidget,QTableWidgetItem,QHeaderView,QSlider,QLabel,QMessageBox
+    from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QPushButton,QComboBox,QLineEdit,QCheckBox,QTableWidget,QTableWidgetItem,QHeaderView,QSlider,QLabel,QMessageBox,QFileDialog,QInputDialog
     class Editor(QWidget):
         def __init__(self):
             super().__init__(parent);self.data=None;self.project=None;self.base=None;self.dirty=False;self.loading=False;self.active=-1;self.pending=None
@@ -75,7 +75,7 @@ def create_editor(parent):
             self.table=QTableWidget(0,4);self.table.setHorizontalHeaderLabels(["Czas","Wypowiedź","Osoba","Weryfikacja"]);self.table.horizontalHeader().setSectionResizeMode(1,QHeaderView.Stretch);layout.addWidget(self.table)
             self.table.itemChanged.connect(self.changed);self.table.cellDoubleClicked.connect(lambda r,c:self.jump(r) if c==0 else None)
             bar=QHBoxLayout();layout.addLayout(bar)
-            for label,fn in [("Przejdź do wypowiedzi",lambda:self.jump(self.table.currentRow())),("Zapisz korekty",self.save)]:
+            for label,fn in [("Przejdź do wypowiedzi",lambda:self.jump(self.table.currentRow())),("Zapisz korekty",self.save),("Eksport dokumentu",self.export_document)]:
                 b=QPushButton(label);b.clicked.connect(fn);bar.addWidget(b)
             self.status=QLabel("Wczytaj projekt");layout.addWidget(self.status)
             self.autosave=QTimer(self);self.autosave.setInterval(30000);self.autosave.timeout.connect(self.auto_save);self.autosave.start()
@@ -135,6 +135,17 @@ def create_editor(parent):
             if not self.data:return
             q=self.search.text().casefold()
             for i,r in enumerate(self.data["segments"]):self.table.setRowHidden(i,(self.only.isChecked() and not r.get("review")) or q not in (r["text"]+" "+r.get("speaker","?")).casefold())
+        def export_document(self):
+            if not self.data:return
+            from exports import FORMATS,export
+            fmt,ok=QInputDialog.getItem(self,"Eksport","Format",list(FORMATS),0,False)
+            if not ok:return
+            folder=self.project/"exports";folder.mkdir(exist_ok=True)
+            target,_=QFileDialog.getSaveFileName(self,"Eksport",str(folder/("stenogram."+fmt)),fmt.upper()+" (*."+fmt+")")
+            if not target:return
+            try:
+                export(self.project,self.data,target,fmt);self.status.setText("Wyeksportowano: "+target)
+            except Exception as e:QMessageBox.warning(self,"Eksport",str(e))
         def auto_save(self):
             if self.dirty and self.data:
                 try:save_document(self.project,self.base,self.data);self.dirty=False;self.status.setText("Autozapis wykonany")
