@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Publish verified alpha installer as GitHub prerelease'
+        description: 'Publish tested release candidate as GitHub prerelease'
         type: boolean
         default: false
   push:
@@ -47,11 +47,18 @@ jobs:
           if ($p.ExitCode -ne 0) { throw 'Installer smoke test failed' }
           & "$dest\WebMisja-Transcription-Studio.exe" --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Get-FileHash $setup.FullName -Algorithm SHA256 | Format-List
+          & "$dest\WebMisja-Transcription-Studio.exe" --self-test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $hash = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($setup.Name)" | Set-Content -Encoding ascii "$($setup.FullName).sha256"
+          $uninstaller = Get-ChildItem $dest -Filter "unins*.exe" | Select-Object -First 1
+          if (-not $uninstaller) { throw "Uninstaller missing" }
+          $u = Start-Process $uninstaller.FullName -ArgumentList "/VERYSILENT","/NORESTART" -Wait -PassThru
+          if ($u.ExitCode -ne 0) { throw "Uninstall smoke test failed" }
       - uses: actions/upload-artifact@v4
         with:
-          name: Windows-Setup-0.15.0
-          path: installer-output/*-Setup.exe
+          name: Windows-Setup-1.0.0-rc1
+          path: installer-output/*-Setup.exe*
           if-no-files-found: error
   release:
     if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
@@ -62,9 +69,9 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: Windows-Setup-0.15.0
+          name: Windows-Setup-1.0.0-rc1
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v0.15.0-alpha' }}
-        run: gh release create "$TAG" ./*-Setup.exe --target "$GITHUB_SHA" --prerelease --generate-notes
+          TAG: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v1.0.0-rc1' }}
+        run: gh release create "$TAG" ./*-Setup.exe ./*-Setup.exe.sha256 --target "$GITHUB_SHA" --prerelease --generate-notes
