@@ -33,10 +33,12 @@ def main():
     a=p.parse_args()
     try:
         _,data=load_document(a.project)
+        from privacy import verify_source,audit
+        verify_source(a.project,data)
         result=analyze(data,a.task,a.model,a.question)
         folder=a.project/"analysis";folder.mkdir(exist_ok=True)
         import uuid
-        target=folder/(uuid.uuid4().hex+".json");atomic_json(target,result);print(str(target),flush=True);return 0
+        target=folder/(uuid.uuid4().hex+".json");atomic_json(target,result);audit(Path.home()/"TranscriptionStudio","local_ai",a.project.name);print(str(target),flush=True);return 0
     except Exception as e:
         print("AI error:",e,flush=True);return 1
 if __name__=="__main__":raise SystemExit(main())
