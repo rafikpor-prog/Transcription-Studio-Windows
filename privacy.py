@@ -1,7 +1,7 @@
 """Local privacy tools. Redaction is a draft, not guaranteed anonymization."""
 import hashlib,json,re,sqlite3,datetime,os,tempfile
 from pathlib import Path
-VERSION="0.14.0"
+VERSION="0.15.0"
 def sha(path):
     h=hashlib.sha256()
     with Path(path).open("rb") as f:
@@ -25,9 +25,11 @@ def redact(data,terms=()):
     terms=sorted({t.strip() for t in terms if t.strip()},key=len,reverse=True)
     for r in data["segments"]:
         text=str(r["text"])
+        # Structured identifiers first: a name can be part of an email address.
+        patterns=dict(PATTERNS)
+        for label in ("RACHUNEK","EMAIL","PESEL","TELEFON"):
+            text=patterns[label].sub("["+label+"]",text)
         for term in terms:text=re.sub(re.escape(term),"[USUNIĘTO]",text,flags=re.I)
-        # Long account number before shorter identifiers.
-        for label,pat in reversed(PATTERNS):text=pat.sub("["+label+"]",text)
         speaker=str(r.get("speaker","?"))
         if speaker!="?":speaker=mapping.setdefault(speaker,"G"+str(len(mapping)+1))
         rows.append({"start":r["start"],"end":r["end"],"text":text,"speaker":speaker,"review":True})
