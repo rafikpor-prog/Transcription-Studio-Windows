@@ -16,17 +16,17 @@ jobs:
           $env:Path = "C:\ProgramData\chocolatey\bin;$env:Path"
           python -m unittest discover -s tests -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install pyinstaller
+          python -m pip install -r requirements-asr.txt pyinstaller
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m PyInstaller --noconfirm --clean --onefile --name WebMisja-Transcription-Studio recovery.py
+          python -m PyInstaller --noconfirm --clean --onedir --collect-all faster_whisper --collect-all ctranslate2 --collect-all av --name WebMisja-Transcription-Studio transcription.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & .\dist\WebMisja-Transcription-Studio.exe --version
+          & .\dist\WebMisja-Transcription-Studio\WebMisja-Transcription-Studio.exe --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: WebMisja-Transcription-Studio-Windows-0.4.0
+          name: WebMisja-Transcription-Studio-Windows-0.5.0
           path: |
-            dist/*.exe
+            dist/WebMisja-Transcription-Studio/**
             Install.cmd
             Install.ps1
-            STAGE4.md
+            STAGE5.md
