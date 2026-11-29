@@ -27,3 +27,6 @@ SQLite library, queue, autosave, revisions and Inno Setup configuration.
 
 # 0.12.0 Alpha
 Nine export formats, source integrity check, GUI export and installer build workflow.
+
+# 0.13.0 Alpha
+Local Ollama analysis, six tasks, row references, separate JSON results and GUI integration. Cloud API not implemented.
