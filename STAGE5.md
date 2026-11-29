@@ -1,0 +1,2 @@
+# 0.5.0 Alpha
+Run Install.cmd then open a fresh console. Run Install-ASR.cmd --model large-v3 (downloads dependencies and model, internet required). Run Transcribe.cmd to select audio, or Transcribe.cmd "audio.m4a" --device cuda --variant dsp. CPU INT8 default. CUDA requires compatible NVIDIA driver, CUDA/cuDNN libraries; automatic CPU retry. Model cache local; inference uses cached files unless --download explicitly set. TXT and JSON outputs in Projects. No diarization or validated accuracy yet. Stage 4 incomplete features remain open. No private audio included.
