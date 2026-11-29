@@ -1,7 +1,7 @@
 """WebMisja Transcription Studio desktop shell."""
 import sys, json, os, shutil
 from pathlib import Path
-VERSION="0.12.0"
+VERSION="0.13.0"
 
 if getattr(sys,"frozen",False):
     os.environ["PATH"]=str(Path(sys.executable).parent)+os.pathsep+os.environ.get("PATH","")
@@ -17,6 +17,8 @@ def dispatch():
             from recovery import main
         elif mode=="single":
             from transcription import main
+        elif mode=="analysis":
+            from ai_analysis import main
         elif mode=="speakers":
             from diarization import main
         else: return 2
@@ -61,6 +63,7 @@ def gui():
             from editor import create_editor
             self.editor=create_editor(self);self.tabs.addTab(self.editor,"Edytor / Editor")
             self.action("Wczytaj wynik / Load result",self.show_result)
+            self.action("Analiza AI / AI analysis",self.analyze_ai)
             self.stop=QPushButton("Zatrzymaj / Stop");self.stop.setEnabled(False);self.stop.clicked.connect(self.cancel);self.form.addRow(self.stop)
             from projects import Library
             self.library=Library(Path.home()/"TranscriptionStudio"/"library.sqlite3")
@@ -73,6 +76,20 @@ def gui():
                 b=QPushButton(label);b.clicked.connect(fn);lib.addWidget(b)
             self.library_search.textChanged.connect(self.refresh_library);self.tabs.insertTab(0,self.library_page,"Projekty / Projects");self.refresh_library()
             self.progress=QProgressBar();self.progress.setRange(0,1);self.progress.setValue(0);self.statusBar().addPermanentWidget(self.progress)
+        def analyze_ai(self):
+            from PySide6.QtWidgets import QInputDialog
+            from ai_analysis import TASKS
+            if not self.project.text():return self.warn("Wybierz projekt")
+            if self.editor.dirty:return self.warn("Zapisz korekty przed analizą")
+            model,ok=QInputDialog.getText(self,"Ollama","Nazwa lokalnego modelu (np. qwen2.5:7b)")
+            if not ok or not model.strip():return
+            task,ok=QInputDialog.getItem(self,"Analiza AI","Zadanie",list(TASKS),0,False)
+            if not ok:return
+            question=""
+            if task=="question":
+                question,ok=QInputDialog.getText(self,"Pytanie","Pytanie do stenogramu")
+                if not ok or not question.strip():return
+            self.start("analysis",[self.project.text(),"--model",model.strip(),"--task",task,"--question",question])
         def refresh_library(self):
             self.library.scan(self.output.text())
             q=self.library_search.text().casefold();rows=[r for r in self.library.list() if q in (r[0]+" "+r[1]).casefold()]
@@ -181,6 +198,10 @@ def gui():
                 from PySide6.QtCore import QTimer
                 QTimer.singleShot(0,self.run_queue)
             elif code==0 and status==QProcess.NormalExit and self.mode in ("timeline","single","speakers"):self.show_result()
+            elif code==0 and status==QProcess.NormalExit and self.mode=="analysis":
+                try:
+                    p=Path(self.log.toPlainText().strip().splitlines()[-1]);data=json.loads(p.read_text(encoding="utf-8"));self.log.appendPlainText("\n"+data["notice"]+"\n"+data["answer"]+"\nNieprawidłowe odwołania: "+str(data["invalid_references"]))
+                except Exception as e:self.warn(str(e))
         def error(self,error):
             self.log.appendPlainText(self.proc.errorString())
             if self.proc.state()==QProcess.NotRunning:
