@@ -1,5 +1,9 @@
-name: Windows Alpha
-on: [workflow_dispatch, push]
+name: Windows Setup
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
 permissions:
   contents: read
 jobs:
@@ -10,36 +14,52 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: choco install ffmpeg -y --no-progress
+      - run: choco install ffmpeg innosetup -y --no-progress
       - shell: pwsh
         run: |
-          $env:Path = "C:\ProgramData\chocolatey\bin;$env:Path"
-          python -m unittest discover -s tests -v
+          $ErrorActionPreference = 'Stop'
+          python -m pip install -r requirements-asr.txt -r requirements-gui.txt -r requirements-export.txt pyinstaller
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip install -r requirements-asr.txt -r requirements-gui.txt pyinstaller
+          python -m unittest discover -s tests -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m PyInstaller --noconfirm --clean --onedir --collect-all faster_whisper --collect-all ctranslate2 --collect-all av --name WebMisja-Transcription-Studio desktop.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & .\dist\WebMisja-Transcription-Studio\WebMisja-Transcription-Studio.exe --version
+          $dir = 'dist\WebMisja-Transcription-Studio'
+          $ff = Get-ChildItem 'C:\ProgramData\chocolatey\lib\ffmpeg' -Recurse -Filter ffmpeg.exe | Select-Object -First 1
+          if (-not $ff) { throw 'Real FFmpeg binary not found' }
+          Copy-Item $ff.FullName $dir
+          Copy-Item (Join-Path $ff.DirectoryName 'ffprobe.exe') $dir
+          & "$dir\ffmpeg.exe" -version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "$dir\WebMisja-Transcription-Studio.exe" --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\Studio.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $setup = Get-ChildItem installer-output\*-Setup.exe | Select-Object -First 1
+          if (-not $setup) { throw 'Setup.exe missing' }
+          $dest = Join-Path $env:RUNNER_TEMP 'StudioSmoke'
+          $p = Start-Process $setup.FullName -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/DIR="'+$dest+'"') -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw 'Installer smoke test failed' }
+          & "$dest\WebMisja-Transcription-Studio.exe" --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-FileHash $setup.FullName -Algorithm SHA256 | Format-List
       - uses: actions/upload-artifact@v4
         with:
-          name: WebMisja-Transcription-Studio-Windows-0.9.0-desktop
-          path: |
-            dist/WebMisja-Transcription-Studio/**
-            Install.cmd
-            Install.ps1
-            STAGE7.md
-            STAGE8.md
-            Install-Speakers.cmd
-            Speakers.cmd
-            requirements-speakers.txt
-            STAGE9.md
-            diarization.py
-            timeline.py
-            transcription.py
-            multipass.py
-            recovery.py
-            cleaning.py
-            audio_engine.py
-            studio.py
+          name: Windows-Setup-0.12.0
+          path: installer-output/*-Setup.exe
+          if-no-files-found: error
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Windows-Setup-0.12.0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" ./*-Setup.exe --prerelease --generate-notes
