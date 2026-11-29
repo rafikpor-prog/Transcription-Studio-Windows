@@ -33,3 +33,6 @@ Local Ollama analysis, six tasks, row references, separate JSON results and GUI 
 
 # 0.14.0 Alpha
 Local redaction drafts, source verification before AI, SHA-256 manifests and selected-operation audit. No encryption or guaranteed anonymization.
+
+# 0.15.0 Alpha
+Fix redaction order; add reference-based WER/CER/RTF benchmark and tests. Optional manual CI prerelease publishing.
