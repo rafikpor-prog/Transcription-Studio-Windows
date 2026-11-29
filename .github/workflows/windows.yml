@@ -18,15 +18,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install pyinstaller
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m PyInstaller --noconfirm --clean --onefile --name WebMisja-Transcription-Studio cleaning.py
+          python -m PyInstaller --noconfirm --clean --onefile --name WebMisja-Transcription-Studio recovery.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & .\dist\WebMisja-Transcription-Studio.exe --version
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
-          name: WebMisja-Transcription-Studio-Windows-0.3.0
+          name: WebMisja-Transcription-Studio-Windows-0.4.0
           path: |
             dist/*.exe
             Install.cmd
             Install.ps1
-            STAGE3.md
+            STAGE4.md
