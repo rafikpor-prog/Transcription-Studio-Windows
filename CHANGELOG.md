@@ -36,3 +36,6 @@ Local redaction drafts, source verification before AI, SHA-256 manifests and sel
 
 # 0.15.0 Alpha
 Fix redaction order; add reference-based WER/CER/RTF benchmark and tests. Optional manual CI prerelease publishing.
+
+# 1.0.0-rc1
+Release candidate configuration, installed dependency self-test, uninstall smoke test and SHA-256 release asset. Acceptance and signed installer pending.
