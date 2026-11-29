@@ -1,5 +1,6 @@
 """Non-destructive transcript editing and synchronized playback."""
-import json, hashlib, copy, tempfile, os
+import json, hashlib, copy, tempfile, os, uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from diarization import stamp
 
@@ -29,7 +30,12 @@ def save_document(project,base,data):
             json.dump(data,f,ensure_ascii=False,indent=2,allow_nan=False);f.flush();os.fsync(f.fileno())
         except Exception:
             f.close();temp.unlink(missing_ok=True);raise
-    try:os.replace(temp,target)
+    try:
+        if target.exists() and target.read_bytes()!=temp.read_bytes():
+            history=Path(project)/"revisions";history.mkdir(exist_ok=True)
+            revision=history/(datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")+"-"+uuid.uuid4().hex[:8]+".json")
+            with revision.open("xb") as f:f.write(target.read_bytes())
+        os.replace(temp,target)
     finally:temp.unlink(missing_ok=True)
 
 def correct(row,text,speaker,review):
@@ -44,7 +50,7 @@ def correct(row,text,speaker,review):
     row["review"]=bool(review)
 
 def create_editor(parent):
-    from PySide6.QtCore import Qt,QUrl
+    from PySide6.QtCore import Qt,QUrl,QTimer
     from PySide6.QtGui import QShortcut,QKeySequence
     from PySide6.QtMultimedia import QMediaPlayer,QAudioOutput
     from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QPushButton,QComboBox,QLineEdit,QCheckBox,QTableWidget,QTableWidgetItem,QHeaderView,QSlider,QLabel,QMessageBox
@@ -72,6 +78,7 @@ def create_editor(parent):
             for label,fn in [("Przejdź do wypowiedzi",lambda:self.jump(self.table.currentRow())),("Zapisz korekty",self.save)]:
                 b=QPushButton(label);b.clicked.connect(fn);bar.addWidget(b)
             self.status=QLabel("Wczytaj projekt");layout.addWidget(self.status)
+            self.autosave=QTimer(self);self.autosave.setInterval(30000);self.autosave.timeout.connect(self.auto_save);self.autosave.start()
             QShortcut(QKeySequence("Ctrl+S"),self).activated.connect(self.save)
             QShortcut(QKeySequence("Ctrl+Space"),self).activated.connect(self.toggle)
         def confirm(self):
@@ -128,6 +135,10 @@ def create_editor(parent):
             if not self.data:return
             q=self.search.text().casefold()
             for i,r in enumerate(self.data["segments"]):self.table.setRowHidden(i,(self.only.isChecked() and not r.get("review")) or q not in (r["text"]+" "+r.get("speaker","?")).casefold())
+        def auto_save(self):
+            if self.dirty and self.data:
+                try:save_document(self.project,self.base,self.data);self.dirty=False;self.status.setText("Autozapis wykonany")
+                except Exception as e:self.status.setText("Błąd autozapisu: "+str(e))
         def save(self):
             if not self.data:return
             try:save_document(self.project,self.base,self.data);self.dirty=False;self.status.setText("Zapisano stenogram-edited.json")
